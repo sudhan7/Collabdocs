@@ -1,0 +1,507 @@
+{
+  "info": {
+    "name": "CollabDocs API",
+    "_postman_id": "collabdocs-api-collection",
+    "description": "CollabDocs API Postman Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8000", "type": "string"},
+    {"key": "access_token", "value": "", "type": "string"},
+    {"key": "refresh_token", "value": "", "type": "string"},
+    {"key": "workspace_id", "value": "", "type": "string"},
+    {"key": "document_id", "value": "", "type": "string"},
+    {"key": "comment_id", "value": "", "type": "string"},
+    {"key": "tag_id", "value": "", "type": "string"},
+    {"key": "user_id", "value": "", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('access_token', json.tokens.access);",
+                  "pm.collectionVariables.set('refresh_token', json.tokens.refresh);",
+                  "pm.collectionVariables.set('user_id', json.user.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"testuser\", \"email\": \"test@example.com\", \"password\": \"testpass123\", \"password_confirm\": \"testpass123\", \"bio\": \"Test user\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/users/register/", "host": ["{{base_url}}"], "path": ["api", "users", "register", ""]}
+          }
+        },
+        {
+          "name": "Login (Get Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('access_token', json.access);",
+                  "pm.collectionVariables.set('refresh_token', json.refresh);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"testuser\", \"password\": \"testpass123\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/token/", "host": ["{{base_url}}"], "path": ["api", "token", ""]}
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refresh\": \"{{refresh_token}}\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/token/refresh/", "host": ["{{base_url}}"], "path": ["api", "token", "refresh", ""]}
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/users/me/", "host": ["{{base_url}}"], "path": ["api", "users", "me", ""]}
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"bio\": \"Updated bio\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/users/me/", "host": ["{{base_url}}"], "path": ["api", "users", "me", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workspaces",
+      "item": [
+        {
+          "name": "List Workspaces",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/workspaces/", "host": ["{{base_url}}"], "path": ["api", "workspaces", ""]}
+          }
+        },
+        {
+          "name": "Create Workspace",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('workspace_id', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"My Workspace\", \"description\": \"A test workspace\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/workspaces/", "host": ["{{base_url}}"], "path": ["api", "workspaces", ""]}
+          }
+        },
+        {
+          "name": "Get Workspace",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/workspaces/{{workspace_id}}/", "host": ["{{base_url}}"], "path": ["api", "workspaces", "{{workspace_id}}", ""]}
+          }
+        },
+        {
+          "name": "Update Workspace",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\": \"Updated description\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/workspaces/{{workspace_id}}/", "host": ["{{base_url}}"], "path": ["api", "workspaces", "{{workspace_id}}", ""]}
+          }
+        },
+        {
+          "name": "Workspace Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/workspaces/{{workspace_id}}/stats/", "host": ["{{base_url}}"], "path": ["api", "workspaces", "{{workspace_id}}", "stats", ""]}
+          }
+        },
+        {
+          "name": "List Members",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members/", "host": ["{{base_url}}"], "path": ["api", "workspaces", "{{workspace_id}}", "members", ""]}
+          }
+        },
+        {
+          "name": "Add Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"user_id\": \"<another-user-uuid>\", \"role\": \"editor\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members/add/", "host": ["{{base_url}}"], "path": ["api", "workspaces", "{{workspace_id}}", "members", "add", ""]}
+          }
+        },
+        {
+          "name": "Remove Member",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"user_id\": \"<another-user-uuid>\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members/remove/", "host": ["{{base_url}}"], "path": ["api", "workspaces", "{{workspace_id}}", "members", "remove", ""]}
+          }
+        },
+        {
+          "name": "Delete Workspace",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/workspaces/{{workspace_id}}/", "host": ["{{base_url}}"], "path": ["api", "workspaces", "{{workspace_id}}", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "List Documents",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/api/documents/?workspace={{workspace_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", ""],
+              "query": [{"key": "workspace", "value": "{{workspace_id}}"}]
+            }
+          }
+        },
+        {
+          "name": "Create Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('document_id', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"My First Document\", \"content\": \"Hello World content\", \"workspace\": \"{{workspace_id}}\", \"status\": \"draft\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/documents/", "host": ["{{base_url}}"], "path": ["api", "documents", ""]}
+          }
+        },
+        {
+          "name": "Get Document",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/documents/{{document_id}}/", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", ""]}
+          }
+        },
+        {
+          "name": "Update Document",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\": \"Updated content here\", \"status\": \"published\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/documents/{{document_id}}/", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", ""]}
+          }
+        },
+        {
+          "name": "Document Versions",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/documents/{{document_id}}/versions/", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", "versions", ""]}
+          }
+        },
+        {
+          "name": "Document Summary",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/documents/{{document_id}}/summary/", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", "summary", ""]}
+          }
+        },
+        {
+          "name": "Add Tags to Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tag_ids\": [\"{{tag_id}}\"]}"
+            },
+            "url": {"raw": "{{base_url}}/api/documents/{{document_id}}/tags/", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", "tags", ""]}
+          }
+        },
+        {
+          "name": "Remove Tags from Document",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tag_ids\": [\"{{tag_id}}\"]}"
+            },
+            "url": {"raw": "{{base_url}}/api/documents/{{document_id}}/tags/", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", "tags", ""]}
+          }
+        },
+        {
+          "name": "Delete Document",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/documents/{{document_id}}/", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "List Comments",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/api/comments/?document={{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comments", ""],
+              "query": [{"key": "document", "value": "{{document_id}}"}]
+            }
+          }
+        },
+        {
+          "name": "Create Top-Level Comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('comment_id', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"document\": \"{{document_id}}\", \"content\": \"This is a top-level comment\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/comments/", "host": ["{{base_url}}"], "path": ["api", "comments", ""]}
+          }
+        },
+        {
+          "name": "Create Reply Comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"document\": \"{{document_id}}\", \"content\": \"This is a reply\", \"parent\": \"{{comment_id}}\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/comments/", "host": ["{{base_url}}"], "path": ["api", "comments", ""]}
+          }
+        },
+        {
+          "name": "Update Comment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\": \"Updated comment content\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/comments/{{comment_id}}/", "host": ["{{base_url}}"], "path": ["api", "comments", "{{comment_id}}", ""]}
+          }
+        },
+        {
+          "name": "Delete Comment",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/comments/{{comment_id}}/", "host": ["{{base_url}}"], "path": ["api", "comments", "{{comment_id}}", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tags",
+      "item": [
+        {
+          "name": "List Tags",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/tags/", "host": ["{{base_url}}"], "path": ["api", "tags", ""]}
+          }
+        },
+        {
+          "name": "Create Tag",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('tag_id', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"python\"}"
+            },
+            "url": {"raw": "{{base_url}}/api/tags/", "host": ["{{base_url}}"], "path": ["api", "tags", ""]}
+          }
+        },
+        {
+          "name": "Get Tag Documents",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/tags/{{tag_id}}/documents/", "host": ["{{base_url}}"], "path": ["api", "tags", "{{tag_id}}", "documents", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "List Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{base_url}}/api/audit-logs/", "host": ["{{base_url}}"], "path": ["api", "audit-logs", ""]}
+          }
+        },
+        {
+          "name": "Filter Audit Logs by Model",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/api/audit-logs/?model_name=Document",
+              "host": ["{{base_url}}"],
+              "path": ["api", "audit-logs", ""],
+              "query": [{"key": "model_name", "value": "Document"}]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

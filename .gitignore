@@ -1,0 +1,10 @@
+env/
+pgdata/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.docker
+db.sqlite3
+*.log
+.DS_Store
